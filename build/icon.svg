@@ -1,0 +1,36 @@
+<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2e1c0f"/>
+      <stop offset="100%" stop-color="#140c06"/>
+    </linearGradient>
+    <linearGradient id="amber" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e6ac57"/>
+      <stop offset="100%" stop-color="#c97d2a"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="6" y="6" width="500" height="500" rx="112" fill="url(#bg)"/>
+  <rect x="6" y="6" width="500" height="500" rx="112" fill="none" stroke="#c97d2a" stroke-opacity="0.4" stroke-width="7"/>
+
+  <!-- open book -->
+  <polygon points="256,142 112,110 88,352 256,306" fill="url(#amber)"/>
+  <polygon points="256,142 400,110 424,352 256,306" fill="url(#amber)"/>
+  <polygon points="256,142 256,306 244,310 244,146" fill="#8a5a1e" opacity="0.6"/>
+
+  <!-- page lines -->
+  <g stroke="#8a5a1e" stroke-opacity="0.55" stroke-width="5" stroke-linecap="round">
+    <line x1="140" y1="170" x2="228" y2="184"/>
+    <line x1="136" y1="210" x2="230" y2="222"/>
+    <line x1="132" y1="250" x2="232" y2="260"/>
+    <line x1="372" y1="170" x2="284" y2="184"/>
+    <line x1="376" y1="210" x2="282" y2="222"/>
+    <line x1="380" y1="250" x2="280" y2="260"/>
+  </g>
+
+  <!-- vault keyhole cut into the spine -->
+  <g fill="#1a1008">
+    <circle cx="256" cy="205" r="27"/>
+    <polygon points="239,220 273,220 262,270 250,270"/>
+  </g>
+</svg>

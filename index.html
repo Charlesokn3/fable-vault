@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fable Vault — EPUB Reader & Audiobook</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-theme="cream">
+
+  <nav class="nav">
+    <div class="nav-brand">📖 Fable Vault</div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="showView('library',this)">Library</button>
+      <button class="nav-tab" onclick="showView('reader',this)">Reader</button>
+      <button class="nav-tab" onclick="showView('stats',this)">Progress</button>
+    </div>
+  </nav>
+
+  <!-- LIBRARY -->
+  <div id="view-library" class="view active">
+    <div class="lib-header">
+      <h2>My Books</h2>
+      <input class="lib-search" type="text" placeholder="Search library…" oninput="filterLibrary(this.value)">
+      <button class="upload-btn" onclick="document.getElementById('epubInput').click()">＋ Add EPUB</button>
+      <input type="file" id="epubInput" class="file-input" accept=".epub" multiple onchange="handleEpubUpload(event)">
+    </div>
+    <div class="shelf-tabs">
+      <button class="shelf-tab active" onclick="setShelf('all',this)">All</button>
+      <button class="shelf-tab" onclick="setShelf('reading',this)">Reading</button>
+      <button class="shelf-tab" onclick="setShelf('want',this)">Want to Read</button>
+      <button class="shelf-tab" onclick="setShelf('finished',this)">Finished</button>
+    </div>
+    <div id="bookGrid" class="book-grid"></div>
+    <div class="drop-zone" id="dropZone" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)"
+      ondrop="handleDrop(event)" onclick="document.getElementById('epubInput').click()">
+      <div class="drop-icon">📚</div>
+      <strong>Drop EPUB files here</strong><br><span>or click to browse</span>
+    </div>
+    <div class="storage-note">Books, progress, bookmarks and settings are saved automatically in your browser.</div>
+  </div>
+
+  <!-- READER -->
+  <div id="view-reader" class="view" style="position:relative;">
+    <div class="reader-topbar">
+      <button class="icon-btn" onclick="goToLibrary()">←</button>
+      <button class="icon-btn" id="tocToggleBtn" onclick="toggleToc()">☰</button>
+      <div class="reader-book-title" id="readerTitle">Select a book</div>
+      <div class="mode-toggle">
+        <button id="scrollModeBtn" class="active" onclick="setReadMode('scroll')">Scroll</button>
+        <button id="flipModeBtn" onclick="setReadMode('paginate')">Flip</button>
+      </div>
+      <span style="font-size:11px;color:var(--muted);white-space:nowrap" id="readPct">0%</span>
+      <button class="icon-btn" id="bmkToggleBtn" onclick="togglePanel('bookmarks')">🔖</button>
+      <button class="icon-btn" id="searchToggleBtn" onclick="togglePanel('search')">🔍</button>
+      <button class="icon-btn" onclick="toggleSettings()">Aa</button>
+    </div>
+
+    <!-- Settings -->
+    <div class="settings-panel" id="settingsPanel">
+      <div class="settings-row">
+        <div class="settings-label">Background</div>
+        <div class="theme-swatches">
+          <div class="theme-swatch" data-theme-val="white" style="background:#fff;border:1px solid #ddd"
+            onclick="setTheme('white')"></div>
+          <div class="theme-swatch" data-theme-val="cream" style="background:#f5f0e8" onclick="setTheme('cream')"></div>
+          <div class="theme-swatch" data-theme-val="sepia" style="background:#ede0c8" onclick="setTheme('sepia')"></div>
+          <div class="theme-swatch" data-theme-val="dark" style="background:#25241f" onclick="setTheme('dark')"></div>
+          <div class="theme-swatch" data-theme-val="black" style="background:#000" onclick="setTheme('black')"></div>
+        </div>
+      </div>
+      <div class="settings-row">
+        <div class="settings-label">Accent Color</div>
+        <div class="color-options" id="accentOptions">
+          <div class="color-dot" data-color="#c97d2a" style="background:#c97d2a" onclick="setAccent('#c97d2a')"
+            title="Amber"></div>
+          <div class="color-dot" data-color="#2a7dc9" style="background:#2a7dc9" onclick="setAccent('#2a7dc9')"
+            title="Blue"></div>
+          <div class="color-dot" data-color="#2ac96e" style="background:#2ac96e" onclick="setAccent('#2ac96e')"
+            title="Green"></div>
+          <div class="color-dot" data-color="#c92a6e" style="background:#c92a6e" onclick="setAccent('#c92a6e')"
+            title="Rose"></div>
+          <div class="color-dot" data-color="#9b2ac9" style="background:#9b2ac9" onclick="setAccent('#9b2ac9')"
+            title="Purple"></div>
+          <div class="color-dot" data-color="#c94a2a" style="background:#c94a2a" onclick="setAccent('#c94a2a')"
+            title="Red"></div>
+        </div>
+      </div>
+      <div class="settings-row">
+        <div class="settings-label">Font</div>
+        <div class="font-options">
+          <div class="font-option" data-font-val="serif" onclick="setFont('serif')" style="font-family:'Lora',serif">
+            Lora</div>
+          <div class="font-option" data-font-val="merriweather" onclick="setFont('merriweather')"
+            style="font-family:'Merriweather',serif">Merri</div>
+          <div class="font-option" data-font-val="sans" onclick="setFont('sans')"
+            style="font-family:'DM Sans',sans-serif">Sans</div>
+          <div class="font-option" data-font-val="accessible" onclick="setFont('accessible')"
+            style="font-family:'Atkinson Hyperlegible',sans-serif">Clear</div>
+        </div>
+      </div>
+      <div class="settings-row">
+        <div class="settings-label">Font Size</div>
+        <div class="size-row">
+          <span style="font-size:11px">A</span>
+          <input type="range" id="fontSizeSlider" min="14" max="28" value="17" oninput="setFontSize(this.value)">
+          <span style="font-size:17px">A</span>
+          <span class="size-val" id="fontSizeVal">17</span>
+        </div>
+      </div>
+      <div class="settings-row">
+        <div class="settings-label">Line Spacing</div>
+        <div class="size-row">
+          <input type="range" id="lineHeightSlider" min="14" max="24" value="18" oninput="setLineHeight(this.value)">
+          <span class="size-val" id="lineHeightVal">1.8</span>
+        </div>
+      </div>
+      <div class="settings-row">
+        <div class="settings-label">Page Turn Animation</div>
+        <div class="font-options" id="pageAnimOptions">
+          <div class="font-option" data-pageanim-val="flip" onclick="setPageAnimation('flip')">Flip</div>
+          <div class="font-option" data-pageanim-val="fade" onclick="setPageAnimation('fade')">Fade</div>
+          <div class="font-option" data-pageanim-val="slide" onclick="setPageAnimation('slide')">Slide</div>
+        </div>
+      </div>
+      <div class="settings-row">
+        <div class="settings-label">Sleep Timer</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="font-option" onclick="setSleepTimer(15)">15m</button>
+          <button class="font-option" onclick="setSleepTimer(30)">30m</button>
+          <button class="font-option" onclick="setSleepTimer(45)">45m</button>
+          <button class="font-option" onclick="setSleepTimer(0)">Off</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bookmarks Panel -->
+    <div class="side-panel" id="bookmarksPanel">
+      <div class="side-panel-header">
+        <div class="side-panel-title">🔖 Bookmarks</div>
+        <button class="icon-btn" onclick="togglePanel('bookmarks')">✕</button>
+      </div>
+      <div class="side-panel-body" id="bookmarksList"></div>
+      <div class="bk-add-area">
+        <textarea class="bk-note-input" id="bmkNoteInput" placeholder="Add a note (optional)…"></textarea>
+        <button class="bk-save-btn" onclick="addBookmark()">+ Bookmark this position</button>
+      </div>
+    </div>
+
+    <!-- Search Panel -->
+    <div class="side-panel" id="searchPanel">
+      <div class="side-panel-header">
+        <div class="side-panel-title">🔍 Search in Book</div>
+        <button class="icon-btn" onclick="togglePanel('search')">✕</button>
+      </div>
+      <div class="search-bar-wrap">
+        <input class="search-input" type="text" placeholder="Search…" oninput="searchBook(this.value)" id="searchInput">
+      </div>
+      <div class="search-results" id="searchResults"></div>
+    </div>
+
+    <div class="reader-layout">
+      <div class="toc-sidebar" id="tocSidebar">
+        <div class="toc-label">Chapters</div>
+        <div id="tocList"></div>
+      </div>
+      <div class="reading-area" id="readingArea" onscroll="onReadScroll()">
+        <div class="reading-inner">
+          <div class="reading-progress">
+            <div class="reading-progress-fill" id="rpFill" style="width:0%"></div>
+          </div>
+          <div id="chapterContent">
+            <div class="empty-state">
+              <div class="empty-icon">📖</div>
+              <p>Open a book from your library<br>to start reading</p>
+            </div>
+          </div>
+          <div id="chapterNav"></div>
+        </div>
+      </div>
+      <div class="page-flip-area" id="pageFlipArea" style="display:none">
+        <div class="page-flip-inner" id="pageFlipInner">
+          <div class="page-flip-content" id="pageFlipContent">
+            <div class="page-flip-content-inner" id="pageFlipContentInner"></div>
+          </div>
+        </div>
+        <div class="page-nav-zones">
+          <div class="page-nav-zone" onclick="flipPage(-1)"></div>
+          <div class="page-nav-zone" onclick="flipPage(1)"></div>
+        </div>
+      </div>
+    </div>
+    <div class="page-footer" id="pageFooter" style="display:none">
+      <button class="icon-btn" onclick="flipPage(-1)">← Page</button>
+      <span id="pageCounter"></span>
+      <button class="icon-btn" onclick="flipPage(1)">Page →</button>
+    </div>
+
+    <div class="audio-player">
+      <div class="audio-controls">
+        <button class="audio-btn" onclick="skipAudio(-10)">«</button>
+        <button class="audio-btn play-btn" id="playBtn" onclick="togglePlay()">▶</button>
+        <button class="audio-btn" onclick="skipAudio(10)">»</button>
+      </div>
+      <div class="audio-progress-wrap">
+        <div class="audio-track" id="audioTrack">No book open</div>
+        <div class="audio-bar" id="audioBar" onclick="seekAudio(event)">
+          <div class="audio-bar-fill" id="audioBarFill" style="width:0%"></div>
+        </div>
+      </div>
+      <select class="voice-select" id="voiceSelect" onchange="changeVoice()"></select>
+      <button class="speed-btn" id="speedBtn" onclick="cycleSpeed()">1×</button>
+      <div class="sleep-indicator" id="sleepIndicator" style="display:none" onclick="setSleepTimer(0)">💤 <span
+          id="sleepCountdown"></span></div>
+    </div>
+
+    <button class="scroll-top-btn" id="scrollTopBtn" onclick="scrollToTop()" title="Back to top">↑</button>
+  </div>
+
+  <!-- STATS -->
+  <div id="view-stats" class="view">
+    <div class="stats-wrap">
+      <div class="stats-header">Reading Progress</div>
+      <!-- Goal -->
+      <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+          <span style="font-family:'Lora',serif;font-size:15px;font-weight:600">Daily Reading Goal</span>
+          <button class="icon-btn" onclick="showGoalModal()" style="font-size:12px;padding:5px 10px">Edit</button>
+        </div>
+        <div class="goal-wrap" id="goalWrap"></div>
+      </div>
+      <div class="stat-cards" id="statCards"></div>
+      <!-- Heatmap -->
+      <div>
+        <div style="font-family:'Lora',serif;font-size:15px;font-weight:600;margin-bottom:8px">Reading Activity</div>
+        <div class="heatmap-months" id="heatmapMonths"></div>
+        <div class="heatmap-grid" id="heatmapGrid"></div>
+        <div style="font-size:11px;color:var(--muted2);margin-top:6px">Each cell = one day. Darker = more time reading.
+        </div>
+      </div>
+      <!-- Sessions -->
+      <div>
+        <div style="font-family:'Lora',serif;font-size:15px;font-weight:600;margin-bottom:8px">Recent Sessions</div>
+        <div id="sessionList"></div>
+      </div>
+      <div class="book-list-stats" id="bookStatList"></div>
+    </div>
+  </div>
+
+  <!-- Completion overlay -->
+  <div class="completion-overlay" id="completionOverlay">
+    <div class="completion-card">
+      <div class="completion-emoji">🎉</div>
+      <div class="completion-title" id="completionTitle">Book Complete!</div>
+      <div class="completion-sub" id="completionSub"></div>
+      <button class="completion-close"
+        onclick="document.getElementById('completionOverlay').classList.remove('show')">Close</button>
+    </div>
+  </div>
+
+  <!-- Goal Modal -->
+  <div class="modal-overlay" id="goalModal">
+    <div class="modal">
+      <h3>Set Daily Reading Goal</h3>
+      <label>Minutes per day</label>
+      <input type="number" id="goalMinInput" min="5" max="480" value="30">
+      <div class="modal-btns">
+        <button class="modal-btn secondary" onclick="closeModal('goalModal')">Cancel</button>
+        <button class="modal-btn primary" onclick="saveGoal()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cover Modal -->
+  <div class="modal-overlay" id="coverModal">
+    <div class="modal">
+      <h3>Change Book Cover</h3>
+      <label>Upload an image</label>
+      <input type="file" accept="image/*" id="coverFileInput" onchange="handleCoverUpload(event)">
+      <label style="margin-top:12px">Or pick a shelf</label>
+      <select id="coverShelfSelect">
+        <option value="reading">Currently Reading</option>
+        <option value="want">Want to Read</option>
+        <option value="finished">Finished</option>
+        <option value="">No shelf</option>
+      </select>
+      <div class="modal-btns">
+        <button class="modal-btn secondary" onclick="closeModal('coverModal')">Cancel</button>
+        <button class="modal-btn primary" onclick="saveCoverAndShelf()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Word Lookup Popup -->
+  <div class="word-popup" id="wordPopup">
+    <button class="word-popup-close" onclick="closeWordPopup()">✕</button>
+    <div class="word-popup-word" id="wpWord"></div>
+    <div class="word-popup-pos" id="wpPos"></div>
+    <div class="word-popup-def" id="wpDef">Looking up…</div>
+  </div>
+
+  <!-- Scripts — load order: state → app → reader → audio (audio boots app last) -->
+  <script src="js/vendor/jszip.min.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/reader.js"></script>
+  <script src="js/audio.js"></script>
+</body>
+</html>
