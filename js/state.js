@@ -1,6 +1,4 @@
-/* ════════════════════════════════════════════
-   STATE
-════════════════════════════════════════════ */
+// STATE
 let books = [], currentBook = null, currentChapterIdx = 0;
 let readMode = 'scroll', pages = [], currentPageIdx = 0, pageWidth = 0, pageAnimBusy = false;
 let prefs = { theme: 'cream', font: 'serif', fontSize: 17, lineHeight: 1.8, readMode: 'scroll', accent: '#c97d2a', pageAnimation: 'flip' };
@@ -15,16 +13,12 @@ let coverModalBookId = null;
 const FONT_MAP = { serif: "'Lora',serif", merriweather: "'Merriweather',serif", sans: "'DM Sans',sans-serif", accessible: "'Atkinson Hyperlegible',sans-serif" };
 const P = 'fablevault_';
 
-/* ════════════════════════════════════════════
-   LOCALSTORAGE
-════════════════════════════════════════════ */
+// LOCALSTORAGE
 function lsGet(k) { try { const v = localStorage.getItem(P + k); return v ? JSON.parse(v) : null } catch (e) { return null } }
 function lsSet(k, v) { try { localStorage.setItem(P + k, JSON.stringify(v)); return true } catch (e) { return false } }
 function lsDel(k) { try { localStorage.removeItem(P + k) } catch (e) { } }
 
-/* ════════════════════════════════════════════
-   INDEXEDDB (book content — can exceed localStorage's ~5-10MB quota)
-════════════════════════════════════════════ */
+// INDEXEDDB (book content — can exceed localStorage's ~5-10MB quota)
 let dbPromise = null;
 function openDB() {
   if (dbPromise) return dbPromise;

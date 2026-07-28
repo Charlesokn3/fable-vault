@@ -1,6 +1,4 @@
-/* ════════════════════════════════════════════
-   BOOT
-════════════════════════════════════════════ */
+// BOOT
 async function loadAll() {
   const sp = lsGet('prefs'); if (sp) prefs = { ...prefs, ...sp };
   applyPrefsToUI();
@@ -28,9 +26,7 @@ async function persistBook(b) {
 function persistPrefs() { lsSet('prefs', prefs) }
 function debouncedSave(b) { clearTimeout(saveTimer); saveTimer = setTimeout(() => persistBook(b), 500) }
 
-/* ════════════════════════════════════════════
-   PREFS / THEME / ACCENT
-════════════════════════════════════════════ */
+// PREFS / THEME / ACCENT
 function applyPrefsToUI() {
   document.body.setAttribute('data-theme', prefs.theme);
   document.querySelectorAll('.theme-swatch').forEach(s => s.classList.toggle('selected', s.dataset.themeVal === prefs.theme));
@@ -96,9 +92,7 @@ function togglePanel(name) {
   }
 }
 
-/* ════════════════════════════════════════════
-   VIEWS
-════════════════════════════════════════════ */
+// VIEWS
 function showView(name, btn) {
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
@@ -107,9 +101,7 @@ function showView(name, btn) {
   if (name === 'stats') renderStats();
 }
 
-/* ════════════════════════════════════════════
-   LIBRARY
-════════════════════════════════════════════ */
+// LIBRARY
 let currentShelfFilter = 'all';
 function setShelf(s, btn) {
   currentShelfFilter = s;
@@ -168,9 +160,7 @@ function goToLibrary() {
   stopAudio(); endSession();
 }
 
-/* ════════════════════════════════════════════
-   COVER / SHELF MODAL
-════════════════════════════════════════════ */
+// COVER / SHELF MODAL
 function openCoverModal(id) {
   coverModalBookId = id;
   const b = books.find(x => x.id === id);

@@ -1,6 +1,4 @@
-/* ════════════════════════════════════════════
-   READER RENDER
-════════════════════════════════════════════ */
+// READER RENDER
 function renderReader() {
   if (!currentBook) return;
   document.getElementById('readerTitle').textContent = currentBook.title;
@@ -28,9 +26,7 @@ function highlightTOCItem(idx) {
   const a = document.querySelector('.toc-item.active'); if (a) a.scrollIntoView({ block: 'nearest' });
 }
 
-/* ════════════════════════════════════════════
-   CONTINUOUS SCROLL
-════════════════════════════════════════════ */
+// CONTINUOUS SCROLL
 function renderAllChapters(scrollTo) {
   const content = document.getElementById('chapterContent');
   content.innerHTML = currentBook.chapters.map((ch, i) =>
@@ -83,9 +79,7 @@ function goToChapter(idx) {
   debouncedSave(currentBook);
 }
 
-/* ════════════════════════════════════════════
-   PAGINATE (FLIP MODE)
-════════════════════════════════════════════ */
+// PAGINATE (FLIP MODE)
 function paginateChapter(targetPageIdx) {
   const ch = currentBook.chapters[currentChapterIdx];
   const contentInner = document.getElementById('pageFlipContentInner');
@@ -221,9 +215,7 @@ function updatePageFooter() {
   document.getElementById('pageCounter').textContent = `Page ${currentPageIdx + 1} of ${pages.length} — chapter ${currentChapterIdx + 1} of ${currentBook.chapters.length}`;
 }
 
-/* ════════════════════════════════════════════
-   PROGRESS
-════════════════════════════════════════════ */
+// PROGRESS
 function updateProgress() {
   const pct = Math.round(((currentChapterIdx + 1) / currentBook.chapters.length) * 100);
   currentBook.progress = pct; currentBook.currentChapter = currentChapterIdx;
@@ -249,9 +241,7 @@ function checkCompletion() {
   }
 }
 
-/* ════════════════════════════════════════════
-   EPUB PARSING
-════════════════════════════════════════════ */
+// EPUB PARSING
 async function handleEpubUpload(e) {
   const files = [...e.target.files]; e.target.value = '';
   for (const f of files) await parseEpub(f);
@@ -316,9 +306,7 @@ function handleDrop(e) {
   [...e.dataTransfer.files].filter(f => f.name.endsWith('.epub')).forEach(parseEpub);
 }
 
-/* ════════════════════════════════════════════
-   BOOKMARKS
-════════════════════════════════════════════ */
+// BOOKMARKS
 function addBookmark() {
   if (!currentBook) return;
   const note = document.getElementById('bmkNoteInput').value.trim();
@@ -348,9 +336,7 @@ function deleteBookmark(id) {
   lsSet(key, existing); renderBookmarks();
 }
 
-/* ════════════════════════════════════════════
-   SEARCH IN BOOK
-════════════════════════════════════════════ */
+// SEARCH IN BOOK
 function searchBook(q) {
   const res = document.getElementById('searchResults');
   if (!currentBook || q.length < 2) { res.innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted);font-size:13px">Type to search…</div>'; return; }
@@ -374,9 +360,7 @@ function searchBook(q) {
 </div>`).join('');
 }
 
-/* ════════════════════════════════════════════
-   WORD LOOKUP
-════════════════════════════════════════════ */
+// WORD LOOKUP
 document.addEventListener('mouseup', async e => {
   if (e.target.closest('.word-popup,.audio-player,.reader-topbar,.toc-sidebar,.side-panel')) return;
   const sel = window.getSelection();
@@ -403,9 +387,7 @@ document.addEventListener('mouseup', async e => {
 function closeWordPopup() { document.getElementById('wordPopup').classList.remove('show') }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeWordPopup() });
 
-/* ════════════════════════════════════════════
-   SLEEP TIMER
-════════════════════════════════════════════ */
+// SLEEP TIMER
 function setSleepTimer(mins) {
   if (sleepTimer) clearInterval(sleepTimer);
   sleepTimer = null; sleepEndsAt = null;
@@ -425,9 +407,7 @@ function updateSleepDisplay() {
   document.getElementById('sleepCountdown').textContent = rem + 'm';
 }
 
-/* ════════════════════════════════════════════
-   SESSIONS / STATS
-════════════════════════════════════════════ */
+// SESSIONS / STATS
 function startSession() {
   sessionStart = Date.now(); sessionChapter = currentChapterIdx;
 }

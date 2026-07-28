@@ -1,6 +1,4 @@
-/* ════════════════════════════════════════════
-   TTS / AUDIO (continuous across chapters)
-════════════════════════════════════════════ */
+// TTS / AUDIO (continuous across chapters)
 function loadVoices() {
   voices = synth.getVoices().filter(v => v.lang.startsWith('en'));
   const sel = document.getElementById('voiceSelect');
@@ -83,9 +81,7 @@ function changeVoice() {
   if (isPlaying) { synth.cancel(); speakFrom(sentenceIdx); }
 }
 
-/* ════════════════════════════════════════════
-   KEYBOARD SHORTCUTS
-════════════════════════════════════════════ */
+// KEYBOARD SHORTCUTS
 document.addEventListener('keydown', e => {
   const tag = document.activeElement.tagName;
   if (tag === 'INPUT' || tag === 'TEXTAREA') return;
